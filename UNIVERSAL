@@ -1,0 +1,201 @@
+--// MonstirOnTop GUI with Open/Close Button + Draggable
+local Player = game.Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+local UIS = game:GetService("UserInputService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MonstirOnTop"
+ScreenGui.Parent = CoreGui
+
+--// Function to make things draggable
+local function MakeDraggable(frame, dragHandle)
+    dragHandle = dragHandle or frame
+    local dragging, dragInput, dragStart, startPos
+
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    dragHandle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+end
+
+--// Open Button (circle)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "OpenButton"
+OpenButton.Parent = ScreenGui
+OpenButton.Size = UDim2.new(0, 50, 0, 50)
+OpenButton.Position = UDim2.new(0, 20, 0.5, -25)
+OpenButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+OpenButton.Text = "M"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.Font = Enum.Font.SourceSansBold
+OpenButton.TextSize = 20
+OpenButton.Visible = true
+OpenButton.ZIndex = 10
+OpenButton.AutoButtonColor = true
+
+local UICorner = Instance.new("UICorner", OpenButton)
+UICorner.CornerRadius = UDim.new(1, 0)
+
+MakeDraggable(OpenButton)
+
+--// Main GUI Frame
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Parent = ScreenGui
+Main.Size = UDim2.new(0, 500, 0, 320)
+Main.Position = UDim2.new(0.5, -250, 0.5, -160)
+Main.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Main.Visible = false
+
+MakeDraggable(Main)
+
+-- Title Bar
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = Main
+Title.Size = UDim2.new(1, -30, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Title.Text = "🧠 MonstirOnTop Service"
+Title.Font = Enum.Font.SourceSansBold
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Hide Button
+local HideButton = Instance.new("TextButton")
+HideButton.Name = "HideButton"
+HideButton.Parent = Main
+HideButton.Size = UDim2.new(0, 30, 0, 30)
+HideButton.Position = UDim2.new(1, -30, 0, 0)
+HideButton.Text = "-"
+HideButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+HideButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+HideButton.Font = Enum.Font.SourceSansBold
+HideButton.TextSize = 20
+
+-- Tabs Container
+local Tabs = Instance.new("Frame")
+Tabs.Name = "Tabs"
+Tabs.Parent = Main
+Tabs.Size = UDim2.new(0, 150, 1, -30)
+Tabs.Position = UDim2.new(0, 0, 0, 30)
+Tabs.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.Parent = Tabs
+TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabLayout.Padding = UDim.new(0, 5)
+
+-- Content Frame
+local Content = Instance.new("Frame")
+Content.Name = "Content"
+Content.Parent = Main
+Content.Size = UDim2.new(1, -160, 1, -40)
+Content.Position = UDim2.new(0, 160, 0, 35)
+Content.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+
+-- Utility to create a button inside content
+local function CreateButton(frame, text, callback)
+    local Btn = Instance.new("TextButton", frame)
+    Btn.Size = UDim2.new(0, 200, 0, 40)
+    Btn.Position = UDim2.new(0, 20, 0, (#frame:GetChildren() - 0.5) * 45)
+    Btn.Text = text
+    Btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.Font = Enum.Font.SourceSansBold
+    Btn.TextSize = 16
+    Btn.MouseButton1Click:Connect(callback)
+end
+
+-- Function to Create Tabs
+local function CreateTab(name, callback)
+    local TabButton = Instance.new("TextButton")
+    TabButton.Parent = Tabs
+    TabButton.Size = UDim2.new(1, -10, 0, 35)
+    TabButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TabButton.Text = name
+    TabButton.Font = Enum.Font.SourceSansBold
+    TabButton.TextSize = 16
+    TabButton.AutoButtonColor = true
+
+    TabButton.MouseButton1Click:Connect(function()
+        Content:ClearAllChildren()
+        callback(Content)
+    end)
+end
+
+--// Tabs
+CreateTab("Lennon Hub", function(frame)
+    CreateButton(frame, "▶ Run Lennon Hub", function()
+        loadstring(game:HttpGet("https://pastefy.app/MJw2J4T6/raw"))()
+    end)
+end)
+
+CreateTab("Spawner Brainrot", function(frame)
+    CreateButton(frame, "▶ Run Brainrot Spawner", function()
+        loadstring(game:HttpGet("https://gitlab.com/traxscriptss/traxscriptss/-/raw/main/visual2.lua"))()
+    end)
+end)
+
+CreateTab("Ajjan Hub", function(frame)
+    CreateButton(frame, "▶ Run Ajjan Hub", function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/onliengamerop/Steal-a-brainrot/refs/heads/main/Protected_3771863424757750.lua.txt"))()
+    end)
+end)
+
+CreateTab("Invisible Steal", function(frame)
+    CreateButton(frame, "▶ Toggle Invisible", function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ndnsnsnyeheh-cloud/Invisible-/main/Invisible"))()
+    end)
+end)
+
+CreateTab("FPS Devourer", function(frame)
+    CreateButton(frame, "▶ Activate FPS Devourer", function()
+        game.StarterGui:SetCore("SendNotification", {Title="FPS Devourer", Text="Activated!"})
+    end)
+end)
+
+CreateTab("Instant Steal", function(frame)
+    CreateButton(frame, "▶ Activate Instant Steal", function()
+        game.StarterGui:SetCore("SendNotification", {Title="Instant Steal", Text="Activated!"})
+    end)
+end)
+
+--// Open/Hide
+OpenButton.MouseButton1Click:Connect(function()
+    Main.Visible = true
+    OpenButton.Visible = false
+end)
+
+HideButton.MouseButton1Click:Connect(function()
+    Main.Visible = false
+    OpenButton.Visible = true
+end)
